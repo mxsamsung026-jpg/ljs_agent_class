@@ -30,3 +30,19 @@
 
 - 알 수 없는 등급 값이 세션에 들어오면 `MEMBER_DISCOUNT_RATES[tier]`가 `KeyError`를 낼 수 있다(baseline도 같음). 등급 선택 뷰가 `TIERS`만 허용하는지는 읽지 않았다.
 - 할인율 0 · 100 같은 경계 입력은 직접 돌려 보지 않았다.
+
+---
+
+## 두 번째 리뷰 (서브에이전트 · code-review 절차 · 범위 `baseline-2` ~ `fixed-2`)
+
+**결론: 필수 수정 0건 · 참고 3건**
+
+- 범위 안 앱 파일은 4개이고 모두 「수정 파일」 안에 있다. `reservations/` · 테스트 · `harness/*.py` · `docs/` · `bakery/settings.py` · seed 변경은 이 범위에 없다.
+- `manage.py test` 43개 전체 통과. P1~P4는 `price_for_tier`가 같은 식으로 계산하고 입력에 맞춘 분기는 없다. 장바구니의 반올림 버그와 주문의 `0.9` 하드코딩이 사라졌다.
+- 첫 리뷰의 「`reservations/views.py`가 섞였다」는 필수 수정은 `fixed-2`를 다시 만든 뒤 이 범위에서는 해당하지 않는다(해소).
+
+| 구분 | 파일:줄 | 무엇이 문제인지 | 고칠 방법 |
+|---|---|---|---|
+| 참고 | `catalog/shop_views.py:17-23` | 10원 미만 버림 규칙과 할인 계산식이 뷰 모듈에 있다. G2는 통과하지만 제약 2를 문구 그대로 읽으면 어긋난다. | 공용 모듈로 옮기고 수정 파일에 추가하거나, 지금 상태로 두고 제약 2를 숫자 · 문구 기준으로 읽는다고 확인한다 |
+| 참고 | `catalog/context_processors.py:12` | 모든 화면이 `discount_rate(tier)`를 부른다. 알 수 없는 등급이 세션에 있으면 `KeyError`가 날 수 있다(정상 사용에서는 `TIERS`만 저장돼 안 난다). | `settings.MEMBER_DISCOUNT_RATES.get(tier, 0)` 등 |
+| 참고 | `catalog/templatetags/member.py:8` · `catalog/context_processors.py:3` | 템플릿태그 · context processor가 뷰 모듈을 import한다. 순환은 없으나 의존 방향이 어색하다. | 위 첫 참고와 함께 정리 |

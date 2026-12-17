@@ -28,3 +28,18 @@
 
 - 서울 08:00처럼 UTC로는 전날이 되는 경계 입력은 코드와 설정(`Asia/Seoul` · `USE_TZ=True`)을 읽고 맞다고 판단했다. 직접 돌려 보지는 않았다.
 - 「예약 현황」 표(`status.py`)는 코드가 바뀌지 않았고 확인하는 테스트도 없다.
+
+---
+
+## 두 번째 리뷰 (서브에이전트 · code-review 절차 · 범위 `fixed-2` ~ `ca4e35f`)
+
+**결론: 필수 수정 1건 · 참고 2건**
+
+- `fixed-2`..HEAD는 `ca4e35f 문제 3 수정` 한 커밋이다. 앱 코드 변경은 `reservations/views.py` 두 줄뿐이고 「수정 파일」과 일치한다. 제약 1(판단 순서) · 안내 문구 · 저장과 알림(72~84줄)은 diff에 없다.
+- `manage.py test reservations` 10개 통과.
+
+| 구분 | 파일:줄 | 무엇이 문제인지 | 고칠 방법 |
+|---|---|---|---|
+| **필수 수정** | `harness/CONTRACT-3.md:50-60` 「지킬 기능」 · `89-98` 「비교표」 | `baseline-3` 뒤 「문제 기록」 밖 절이 바뀌었다. 「지킬 기능」 표의 결정 테이블 칸이 채워지고 「비교표」 7행이 비워졌다(`fixed-2` 때는 `baseline-3`과 같았고 이번 커밋에서 처음 바뀜). 값이 위 표로 옮겨진 것으로 보인다(추측). 베이스라인 규칙의 예외는 「문제 기록」 절뿐이다. | 의도한 변경인지 사람이 정한다. 아니면 `git checkout baseline-3 -- harness/CONTRACT-3.md`로 되돌리고, 의도한 변경이면 예외로 승인했다고 기록하거나 문제 3 수정 커밋에서 분리한다 |
+| 참고 | `reservations/views.py:51` | `pickup_date.weekday()`는 설정(0=월요일)과 기준이 같고 문구와 맞는다. | 조치 불필요 |
+| 참고 | `reservations/views.py:66` | `pickup_at__date`는 `Asia/Seoul` · `USE_TZ=True`에서 서울 날짜로 비교하고 `status.py` 집계와 같다. RP6과 맞는다. | 조치 불필요 |
